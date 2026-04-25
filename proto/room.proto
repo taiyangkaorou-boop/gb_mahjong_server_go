@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package mahjong.v1;
+
+option go_package = "github.com/taiyangkaorou-boop/gb_mahjong_server_go/internal/gen/proto;pb";
+
+import "common.proto";
+
+// CreateRoomRequest 在 Room Actor 启动前初始化房间元数据。
+message CreateRoomRequest {
+  bool is_public = 1;
+  int32 max_players = 2;
+  string rule_set = 3;
+  int32 rounds_limit = 4;
+  bool allow_mid_join = 5;
+}
+
+// CreateRoomResponse 返回创建完成后的完整房间快照。
+message CreateRoomResponse {
+  RoomSnapshot room_snapshot = 1;
+}
+
+// JoinRoomRequest 允许客户端使用 room_id 或房间码进入房间。
+message JoinRoomRequest {
+  int64 room_id = 1;
+  string room_code = 2;
+}
+
+// JoinRoomResponse 返回加入成功后的最新房间快照。
+message JoinRoomResponse {
+  RoomSnapshot room_snapshot = 1;
+}
+
+// LeaveRoomRequest 表示当前用户主动离开指定房间。
+message LeaveRoomRequest {
+  int64 room_id = 1;
+}
+
+// LeaveRoomResponse 返回离房后的房间快照，便于客户端刷新。
+message LeaveRoomResponse {
+  RoomSnapshot room_snapshot = 1;
+}
+
+// ReadyRequest 表示玩家在房间内切换到已准备状态。
+message ReadyRequest {
+  int64 room_id = 1;
+}
+
+// ReadyResponse 返回准备动作应用后的房间快照。
+message ReadyResponse {
+  RoomSnapshot room_snapshot = 1;
+}
+
+// CancelReadyRequest 表示玩家取消已准备状态。
+message CancelReadyRequest {
+  int64 room_id = 1;
+}
+
+// CancelReadyResponse 返回取消准备后的房间快照。
+message CancelReadyResponse {
+  RoomSnapshot room_snapshot = 1;
+}
+
+// DissolveRoomRequest 由房主或具备权限的玩家发起解散房间。
+message DissolveRoomRequest {
+  int64 room_id = 1;
+}
+
+// DissolveRoomResponse 仅确认解散请求已经被受理。
+message DissolveRoomResponse {}
+
+// RoomSnapshotEvent 是房间状态变化后的全量刷新事件。
+message RoomSnapshotEvent {
+  RoomSnapshot room_snapshot = 1;
+}
+
+// PlayerJoinedEvent 告知客户端有新玩家进入房间。
+message PlayerJoinedEvent {
+  int64 room_id = 1;
+  RoomMemberInfo member = 2;
+}
+
+// PlayerLeftEvent 告知客户端有玩家离开房间。
+message PlayerLeftEvent {
+  int64 room_id = 1;
+  RoomMemberInfo member = 2;
+}
+
+// RoomDissolvedEvent 表示房间已被解散，客户端应退出房间页。
+message RoomDissolvedEvent {
+  int64 room_id = 1;
+}

@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package mahjong.v1;
+
+option go_package = "github.com/taiyangkaorou-boop/gb_mahjong_server_go/internal/gen/proto;pb";
+
+// MatchHistoryItem 是返回给客户端的战绩列表简表行。
+message MatchHistoryItem {
+  int64 match_id = 1;
+  int64 room_id = 2;
+  int64 started_at_ms = 3;
+  int64 ended_at_ms = 4;
+  int32 score_delta = 5;
+  int32 final_score = 6;
+  int32 rank = 7;
+}
+
+// MatchEventView 是单条持久化领域事件的调试友好视图。
+message MatchEventView {
+  int64 seq = 1;
+  string event_type = 2;
+  string payload_json = 3;
+  int64 created_at_ms = 4;
+}
+
+// ListMatchHistoryRequest 按分页参数查询当前用户的历史战绩。
+message ListMatchHistoryRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+
+// ListMatchHistoryResponse 返回当前页命中的战绩列表。
+message ListMatchHistoryResponse {
+  repeated MatchHistoryItem items = 1;
+}
+
+// GetMatchDetailRequest 通过对局主键查询事件链明细。
+message GetMatchDetailRequest {
+  int64 match_id = 1;
+}
+
+// GetMatchDetailResponse 返回对局详情及其事件时间线。
+message GetMatchDetailResponse {
+  int64 match_id = 1;
+  repeated MatchEventView events = 2;
+}

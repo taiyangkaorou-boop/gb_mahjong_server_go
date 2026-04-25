@@ -1,0 +1,8 @@
+[
+  {
+    "name": "basic_count_fan",
+    "winner_hand_tile_codes": [1, 2, 3, 10, 11, 12, 19, 20, 21, 4, 5, 6, 25],
+    "winning_tile_code": 25,
+    "min_total_fan": 1
+  }
+]

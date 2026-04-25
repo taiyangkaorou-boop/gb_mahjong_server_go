@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package mahjong.v1;
+
+option go_package = "github.com/taiyangkaorou-boop/gb_mahjong_server_go/internal/gen/proto;pb";
+
+import "common.proto";
+
+// RegisterRequest 用于在 WebSocket 连接上注册新账号。
+message RegisterRequest {
+  string username = 1;
+  string password = 2;
+}
+
+// RegisterResponse 返回新账号的公开用户信息。
+message RegisterResponse {
+  UserInfo user = 1;
+}
+
+// LoginRequest 使用用户名和密码换取不透明 session token。
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+  string client_ip = 3;
+  string user_agent = 4;
+}
+
+// LoginResponse 返回客户端后续鉴权和重连都要持久化保存的 token。
+message LoginResponse {
+  UserInfo user = 1;
+  string session_token = 2;
+  int64 expires_at_ms = 3;
+}
+
+// AuthenticateSessionRequest 用已有 session token 绑定一条新的 socket 连接。
+message AuthenticateSessionRequest {
+  string session_token = 1;
+}
+
+// AuthenticateSessionResponse 表示当前 socket 已经完成鉴权。
+message AuthenticateSessionResponse {
+  UserInfo user = 1;
+  int64 expires_at_ms = 2;
+}
+
+// LogoutRequest 撤销当前 socket 绑定的 session。
+message LogoutRequest {}
+
+// LogoutResponse 表示 session 撤销成功。
+message LogoutResponse {}

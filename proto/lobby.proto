@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package mahjong.v1;
+
+option go_package = "github.com/taiyangkaorou-boop/gb_mahjong_server_go/internal/gen/proto;pb";
+
+import "common.proto";
+
+// InviteInfo 表示大厅邀请流程里复用的邀请摘要信息。
+message InviteInfo {
+  int64 invite_id = 1;
+  int64 room_id = 2;
+  string room_code = 3;
+  int64 inviter_user_id = 4;
+  string inviter_username = 5;
+  int64 invitee_user_id = 6;
+  int64 expired_at_ms = 7;
+}
+
+// ListRoomsRequest 用于查询大厅里对外可见的房间列表。
+message ListRoomsRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+  bool public_only = 3;
+}
+
+// ListRoomsResponse 返回适合大厅展示的房间摘要信息。
+message ListRoomsResponse {
+  repeated RoomInfo rooms = 1;
+}
+
+// InviteUserRequest 由在线玩家向目标用户发起入房邀请。
+message InviteUserRequest {
+  int64 room_id = 1;
+  int64 invitee_user_id = 2;
+}
+
+// InviteUserResponse 返回新创建的邀请记录主键。
+message InviteUserResponse {
+  int64 invite_id = 1;
+}
+
+// AcceptInviteRequest 表示受邀玩家接受一条尚未过期的邀请。
+message AcceptInviteRequest {
+  int64 invite_id = 1;
+}
+
+// AcceptInviteResponse 返回接受邀请后的最新房间快照。
+message AcceptInviteResponse {
+  RoomSnapshot room_snapshot = 1;
+}
+
+// RejectInviteRequest 表示受邀玩家显式拒绝一条邀请。
+message RejectInviteRequest {
+  int64 invite_id = 1;
+}
+
+// RejectInviteResponse 只确认拒绝动作已经落地。
+message RejectInviteResponse {}
+
+// InviteReceivedEvent 会推送给当前在线的受邀玩家。
+message InviteReceivedEvent {
+  InviteInfo invite = 1;
+}

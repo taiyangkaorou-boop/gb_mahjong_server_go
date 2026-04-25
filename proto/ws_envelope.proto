@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package mahjong.v1;
+
+option go_package = "github.com/taiyangkaorou-boop/gb_mahjong_server_go/internal/gen/proto;pb";
+
+import "common.proto";
+import "auth.proto";
+import "lobby.proto";
+import "room.proto";
+import "game.proto";
+import "history.proto";
+
+// ClientEnvelope 是客户端写入 WebSocket 的统一入口封包。
+// 任意时刻只能携带一个 payload，request_id 会原样回显到配对响应里。
+message ClientEnvelope {
+  string request_id = 1;
+  int64 client_ts_ms = 2;
+
+  oneof payload {
+    RegisterRequest register_request = 10;
+    LoginRequest login_request = 11;
+    AuthenticateSessionRequest authenticate_session_request = 12;
+    LogoutRequest logout_request = 13;
+
+    ListRoomsRequest list_rooms_request = 20;
+    InviteUserRequest invite_user_request = 21;
+    AcceptInviteRequest accept_invite_request = 22;
+    RejectInviteRequest reject_invite_request = 23;
+
+    CreateRoomRequest create_room_request = 30;
+    JoinRoomRequest join_room_request = 31;
+    LeaveRoomRequest leave_room_request = 32;
+    ReadyRequest ready_request = 33;
+    CancelReadyRequest cancel_ready_request = 34;
+    DissolveRoomRequest dissolve_room_request = 35;
+
+    DiscardTileRequest discard_tile_request = 40;
+    ClaimActionRequest claim_action_request = 41;
+    PassActionRequest pass_action_request = 42;
+    ReconnectSnapshotRequest reconnect_snapshot_request = 43;
+
+    ListMatchHistoryRequest list_match_history_request = 50;
+    GetMatchDetailRequest get_match_detail_request = 51;
+  }
+}
+
+// ServerEnvelope 同时承载直接响应与服务端主动推送事件。
+// 对于无请求触发的事件，request_id 可以为空，但 seq 仍需在单连接内单调递增，
+// 方便客户端调试、排序和发现丢包。
+message ServerEnvelope {
+  string request_id = 1;
+  uint64 seq = 2;
+  int64 server_ts_ms = 3;
+  ErrorInfo error = 4;
+
+  oneof payload {
+    RegisterResponse register_response = 10;
+    LoginResponse login_response = 11;
+    AuthenticateSessionResponse authenticate_session_response = 12;
+    LogoutResponse logout_response = 13;
+
+    ListRoomsResponse list_rooms_response = 20;
+    InviteUserResponse invite_user_response = 21;
+    AcceptInviteResponse accept_invite_response = 22;
+    RejectInviteResponse reject_invite_response = 23;
+    InviteReceivedEvent invite_received_event = 24;
+
+    CreateRoomResponse create_room_response = 30;
+    JoinRoomResponse join_room_response = 31;
+    LeaveRoomResponse leave_room_response = 32;
+    ReadyResponse ready_response = 33;
+    CancelReadyResponse cancel_ready_response = 34;
+    DissolveRoomResponse dissolve_room_response = 35;
+    RoomSnapshotEvent room_snapshot_event = 36;
+    PlayerJoinedEvent player_joined_event = 37;
+    PlayerLeftEvent player_left_event = 38;
+    RoomDissolvedEvent room_dissolved_event = 39;
+
+    ReconnectSnapshotResponse reconnect_snapshot_response = 40;
+    MatchStartedEvent match_started_event = 41;
+    TileDiscardedEvent tile_discarded_event = 42;
+    ActionWindowEvent action_window_event = 43;
+    SettlementEvent settlement_event = 44;
+
+    ListMatchHistoryResponse list_match_history_response = 50;
+    GetMatchDetailResponse get_match_detail_response = 51;
+  }
+}

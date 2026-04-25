@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package mahjong.v1;
+
+option go_package = "github.com/taiyangkaorou-boop/gb_mahjong_server_go/internal/gen/proto;pb";
+
+import "common.proto";
+
+// DiscardTileRequest 表示客户端通过 Room Actor 提交一次出牌动作。
+message DiscardTileRequest {
+  int64 room_id = 1;
+  string action_id = 2;
+  Tile tile = 3;
+}
+
+// ClaimActionRequest 用于吃碰杠胡等对他人动作的响应声明。
+message ClaimActionRequest {
+  int64 room_id = 1;
+  string action_id = 2;
+  ActionType action_type = 3;
+  repeated Tile tiles = 4;
+}
+
+// PassActionRequest 表示当前客户端放弃本轮可执行操作。
+message PassActionRequest {
+  int64 room_id = 1;
+  string action_id = 2;
+}
+
+// ReconnectSnapshotRequest 用于断线重连后请求最新对局快照。
+message ReconnectSnapshotRequest {
+  int64 room_id = 1;
+}
+
+// ReconnectSnapshotResponse 在重连后同时恢复房间和手牌上下文。
+message ReconnectSnapshotResponse {
+  RoomSnapshot room_snapshot = 1;
+  MatchSnapshot match_snapshot = 2;
+}
+
+// MatchStartedEvent 表示房间已经从准备阶段切换到对局阶段。
+message MatchStartedEvent {
+  int64 room_id = 1;
+  MatchSnapshot match_snapshot = 2;
+}
+
+// TileDiscardedEvent 广播某个座位刚刚打出的牌以及后续动作窗口标识。
+message TileDiscardedEvent {
+  int64 room_id = 1;
+  int64 actor_user_id = 2;
+  int32 actor_seat_no = 3;
+  Tile tile = 4;
+  string next_action_id = 5;
+}
+
+// ActionWindowEvent 告知客户端当前轮可执行动作集合和截止时间。
+message ActionWindowEvent {
+  int64 room_id = 1;
+  int32 current_turn_seat = 2;
+  repeated ActionOption options = 3;
+  int64 deadline_ms = 4;
+}
+
+// SettlementLine 表示单个玩家在一次结算中的分数变化结果。
+message SettlementLine {
+  int64 user_id = 1;
+  int32 score_delta = 2;
+  int32 final_score = 3;
+  int32 rank = 4;
+}
+
+// SettlementEvent 会在一局结束后广播给房间内所有玩家。
+message SettlementEvent {
+  int64 room_id = 1;
+  int64 match_id = 2;
+  repeated SettlementLine lines = 3;
+}

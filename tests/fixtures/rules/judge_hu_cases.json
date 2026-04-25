@@ -1,0 +1,14 @@
+[
+  {
+    "name": "basic_hu",
+    "hand_tile_codes": [1, 2, 3, 10, 11, 12, 19, 20, 21, 28, 28, 28, 5],
+    "winning_tile_code": 5,
+    "want_can_hu": true
+  },
+  {
+    "name": "invalid_shape",
+    "hand_tile_codes": [1, 2, 3, 10, 11, 12, 19, 20, 21, 28, 28, 29, 5],
+    "winning_tile_code": 6,
+    "want_can_hu": false
+  }
+]

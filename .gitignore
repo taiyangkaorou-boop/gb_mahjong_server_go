@@ -1,0 +1,15 @@
+.DS_Store
+.idea/
+.vscode/
+
+bin/
+coverage.out
+dist/
+
+.env
+
+/vendor/
+/internal/gen/proto/*.pb.go
+
+/tmp/
+/build/
